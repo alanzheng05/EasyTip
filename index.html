@@ -2,52 +2,75 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tip Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>EasyTip: tip calculator and bill splitter</title>
+    <meta name="description" content="Work out the tip and split the bill between any number of people.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="preload" href="fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
+    <script>
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('theme'); } catch (e) {}
+            var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
 </head>
 <body>
-    <div class="container">
-        <div class="toggle-container">
-            <span class="toggle-label"></span>
-            <label class="switch">
-                <input type="checkbox" id="darkModeToggle">
-                <span class="slider"></span>
-            </label>
-        </div>
+    <main class="page">
+        <form class="entry" id="form" novalidate>
+            <header class="masthead">
+                <h1>EasyTip</h1>
+                <button type="button" class="theme" id="theme">Dark mode</button>
+            </header>
 
-        <h1>Tip Calculator</h1>
-        
-        <div class="input-group">
-            <label for="amount">Bill Amount ($)</label>
-            <input type="number" id="amount" placeholder="Enter bill amount" min="0" step="0.01">
-        </div>
+            <div class="field">
+                <label for="amount">Bill amount</label>
+                <div class="money">
+                    <span aria-hidden="true">$</span>
+                    <input type="text" id="amount" inputmode="decimal" autocomplete="off"
+                           placeholder="0.00" maxlength="12" aria-describedby="amount-error">
+                </div>
+                <p class="error" id="amount-error" role="alert"></p>
+            </div>
 
-        <div class="input-group">
-            <label for="services">Service Quality</label>
-            <select id="services">
-                <option value="Select">Select service quality</option>
-                <option value="0.25">Excellent - 25%</option>
-                <option value="0.20">Good - 20%</option>
-                <option value="0.15">Standard - 15%</option>
-                <option value="0.10">Poor - 10%</option>
-                <option value="0.05">Worst - 5%</option>
-            </select>
-        </div>
+            <fieldset class="field">
+                <legend>How was the service?</legend>
+                <div class="service">
+                    <label><input type="radio" name="service" value="25"><span>Excellent</span><b>25%</b></label>
+                    <label><input type="radio" name="service" value="20"><span>Good</span><b>20%</b></label>
+                    <label><input type="radio" name="service" value="15" checked><span>Standard</span><b>15%</b></label>
+                    <label><input type="radio" name="service" value="10"><span>Poor</span><b>10%</b></label>
+                    <label><input type="radio" name="service" value="5"><span>Worst</span><b>5%</b></label>
+                </div>
+            </fieldset>
 
-        <div class="input-group">
-            <label for="persons">Number of People</label>
-            <input type="number" id="persons" placeholder="Enter number of people" min="1" value="1">
-        </div>
+            <div class="field people">
+                <label for="persons">Number of people</label>
+                <div class="stepper">
+                    <button type="button" id="fewer" aria-label="One fewer person">&minus;</button>
+                    <input type="text" id="persons" inputmode="numeric" autocomplete="off" maxlength="2" value="1">
+                    <button type="button" id="more" aria-label="One more person">+</button>
+                </div>
+            </div>
+        </form>
 
-        <button id="calculate">Calculate Tip</button>
-
-        <div class="tip">
-            <h2>Tip Amount</h2>
-            <div class="tip-amount">$<span id="total">0.00</span></div>
-            <p id="each">each</p>
-        </div>
-    </div>
+        <section class="check" aria-label="Your check">
+            <div class="check-body">
+                <div class="headline" aria-live="polite" aria-atomic="true">
+                    <h2 id="tip-label">Tip</h2>
+                    <p class="figure" id="tip-each">$0.00</p>
+                </div>
+                <dl class="lines">
+                    <div><dt>Bill</dt><dd id="line-bill">$0.00</dd></div>
+                    <div><dt id="line-tip-label">Tip at 15%</dt><dd id="line-tip">$0.00</dd></div>
+                    <div class="total"><dt>Total</dt><dd id="line-total">$0.00</dd></div>
+                    <div class="total" id="split-row" hidden><dt>Each person pays</dt><dd id="line-each">$0.00</dd></div>
+                </dl>
+            </div>
+        </section>
+    </main>
 
     <script src="script.js"></script>
 </body>
