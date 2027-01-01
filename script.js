@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 
 const MAX_PEOPLE = 99;
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const formatCents = (cents) => money.format(Math.round(cents) / 100);
 
 function parseBill(text) {
     let value = text.replace(/[$\s]/g, '');
@@ -22,22 +23,23 @@ function update() {
     $('amount').setAttribute('aria-invalid', invalid);
     $('amount-error').textContent = invalid ? 'Enter the bill as a number, like 48.50.' : '';
 
-    const bill = invalid ? 0 : parsed;
+    // Work in whole cents: decimal dollars can round half-cents the wrong way.
+    const bill = invalid ? 0 : Math.round(parsed * 100);
     const percent = Number(document.querySelector('input[name="service"]:checked').value);
     const people = getPeople();
-    const tip = Math.round(bill * percent) / 100;
+    const tip = Math.round(bill * percent / 100);
     const total = bill + tip;
 
-    const figure = money.format(tip / people);
+    const figure = formatCents(tip / people);
     $('tip-each').textContent = figure;
     $('tip-each').style.setProperty('--chars', Math.max(figure.length, 5));
     $('tip-label').textContent = people > 1 ? 'Tip per person' : 'Tip';
 
-    $('line-bill').textContent = money.format(bill);
+    $('line-bill').textContent = formatCents(bill);
     $('line-tip-label').textContent = `Tip at ${percent}%`;
-    $('line-tip').textContent = money.format(tip);
-    $('line-total').textContent = money.format(total);
-    $('line-each').textContent = money.format(total / people);
+    $('line-tip').textContent = formatCents(tip);
+    $('line-total').textContent = formatCents(total);
+    $('line-each').textContent = formatCents(total / people);
     $('split-row').hidden = people === 1;
 
     $('fewer').disabled = people <= 1;
